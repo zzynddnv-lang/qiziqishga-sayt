@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 UPGRADE ARENA | Virtual CS2 Skin Upgrader Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Live Upgrades Ticker -->
+    <div class="live-ticker-wrap">
+        <div class="ticker-badge">
+            <span class="ticker-pulse"></span>
+            <span id="ticker-label">JONLI NATIJALAR</span>
+        </div>
+        <div class="ticker-content" id="live-ticker">
+            <!-- Dynamically populated ticker items -->
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="nav-brand" onclick="switchView('upgrader')">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-name">CS2 UPGRADE <span class="brand-tag">SIMULATOR</span></div>
+        </div>
+
+        <nav class="nav-links">
+            <button class="nav-btn active" id="nav-btn-upgrader" onclick="switchView('upgrader')">
+                <span>⚡</span> <span data-i18n="navUpgrader">Yaxshilash</span>
+            </button>
+            <button class="nav-btn" id="nav-btn-cases" onclick="switchView('cases')">
+                <span>📦</span> <span data-i18n="navCases">Keyslar</span>
+            </button>
+            <button class="nav-btn" id="nav-btn-market" onclick="switchView('market')">
+                <span>🛒</span> <span data-i18n="navMarket">Do'kon</span>
+            </button>
+            <button class="nav-btn" id="nav-btn-inventory" onclick="switchView('inventory')">
+                <span>🎒</span> <span data-i18n="navInventory">Inventar</span> (<span id="inv-count-badge">0</span>)
+            </button>
+            <button class="nav-btn" id="nav-btn-history" onclick="switchView('history')">
+                <span>📜</span> <span data-i18n="navHistory">Tarix</span>
+            </button>
+        </nav>
+
+        <div class="nav-right">
+            <div class="balance-card">
+                <div>
+                    <div class="balance-label" data-i18n="balance">Demo Balans</div>
+                    <div class="balance-amount">$<span id="user-balance">1,000.00</span></div>
+                </div>
+                <button class="btn-add-balance" onclick="openBalanceModal()" data-i18n="addBalance">+ Balans</button>
+            </div>
+
+            <button class="util-btn" id="sound-btn" onclick="toggleAudio()" title="Sound On/Off">
+                🔊
+            </button>
+
+            <button class="util-btn" id="fast-spin-btn" onclick="toggleFastSpin()" title="Toggle Fast Spin">
+                ⚡ <span style="font-size:0.75rem;" id="fast-spin-text">Normal</span>
+            </button>
+
+            <select class="lang-select" id="lang-select" onchange="changeLanguage(this.value)">
+                <option value="uz">🇺🇿 O'zbek</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="ru">🇷🇺 Русский</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- ================= UPGRADER VIEW ================= -->
+        <section class="view-section active" id="view-upgrader">
+            <div class="upgrader-arena">
+                <!-- Left Column: Your Skin / Wager -->
+                <div class="item-slot-panel" id="panel-your-item">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>🎮</span> <span data-i18n="yourItem">Sizning Tanlovingiz</span>
+                        </div>
+                        <div class="mode-tabs">
+                            <button class="mode-tab-btn active" id="tab-mode-item" onclick="setWagerMode('item')" data-i18n="useInventoryToggle">Inventardan</button>
+                            <button class="mode-tab-btn" id="tab-mode-cash" onclick="setWagerMode('cash')" data-i18n="useBalanceToggle">Balansdan</button>
+                        </div>
+                    </div>
+
+                    <!-- Item mode content -->
+                    <div id="wager-item-container" style="display:flex; flex-direction:column; flex:1;">
+                        <div class="selected-skin-card" id="selected-bet-card" style="display:none;">
+                            <div class="skin-glow-bg" id="bet-skin-glow"></div>
+                            <img src="" alt="Skin" class="selected-skin-img" id="bet-skin-img">
+                            <div class="selected-skin-name" id="bet-skin-name">Skin Name</div>
+                            <div class="selected-skin-rarity" id="bet-skin-rarity">Covert</div>
+                            <div class="selected-skin-price">$<span id="bet-skin-price">0.00</span></div>
+                        </div>
+
+                        <div class="empty-slot-placeholder" id="bet-empty-slot" onclick="openItemPickerModal('bet')">
+                            <div class="empty-slot-icon">📦</div>
+                            <div class="empty-slot-text" data-i18n="selectItemBtn">Inventardan Skin Tanlang</div>
+                        </div>
+
+                        <button class="panel-action-btn" onclick="openItemPickerModal('bet')">
+                            <span>🔄</span> <span data-i18n="selectItemBtn">Skinni Tanlash</span>
+                        </button>
+                    </div>
+
+                    <!-- Cash mode content -->
+                    <div id="wager-cash-container" style="display:none; flex-direction:column; flex:1;">
+                        <div class="cash-bet-wrap">
+                            <div class="cash-input-group">
+                                <span>$</span>
+                                <input type="number" id="cash-bet-input" class="cash-input" value="10.00" min="0.10" step="1.00" oninput="onCashInputChange(this.value)">
+                            </div>
+                            <div class="chip-buttons">
+                                <button class="chip-btn" onclick="setBetCash(1)">$1</button>
+                                <button class="chip-btn" onclick="setBetCash(5)">$5</button>
+                                <button class="chip-btn" onclick="setBetCash(10)">$10</button>
+                                <button class="chip-btn" onclick="setBetCash(25)">$25</button>
+                                <button class="chip-btn" onclick="setBetCash(50)">$50</button>
+                                <button class="chip-btn" onclick="setBetCash(100)">$100</button>
+                                <button class="chip-btn" onclick="multiplyCashBet(0.5)">1/2</button>
+                                <button class="chip-btn" onclick="multiplyCashBet(2)">2X</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Column: The Upgrader Wheel -->
+                <div class="wheel-center-panel">
+                    <div class="roll-dir-toggle">
+                        <button class="dir-btn active" id="btn-dir-under" onclick="setRollDirection('under')" data-i18n="rollUnder">Roll Under (0 - X)</button>
+                        <button class="dir-btn" id="btn-dir-over" onclick="setRollDirection('over')" data-i18n="rollOver">Roll Over ((100-X) - 100)</button>
+                    </div>
+
+                    <!-- SVG Upgrade Wheel -->
+                    <div class="wheel-container">
+                        <svg class="wheel-svg" viewBox="0 0 320 320">
+                            <!-- Background Track -->
+                            <circle class="wheel-track" cx="160" cy="160" r="140" />
+                            <!-- Lose Arc -->
+                            <circle class="wheel-lose-arc" id="wheel-lose-circle" cx="160" cy="160" r="140" />
+                            <!-- Win Arc -->
+                            <circle class="wheel-win-arc" id="wheel-win-circle" cx="160" cy="160" r="140" stroke-dasharray="0 880" stroke-dashoffset="0" />
+                        </svg>
+
+                        <!-- Central Rotating Arrow Pointer -->
+                        <div class="wheel-pointer" id="wheel-pointer"></div>
+
+                        <!-- Readout display inside wheel -->
+                        <div class="wheel-center-info">
+                            <div class="wheel-chance-val"><span id="wheel-chance-text">50.00</span>%</div>
+                            <div class="wheel-mult-val"><span id="wheel-mult-text">2.00</span>x</div>
+                            <div class="wheel-range-val"><span id="wheel-range-text">0.00 - 50.00</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Big UPGRADE Action Button -->
+                    <button class="btn-upgrade-main" id="btn-upgrade-action" onclick="executeUpgrade()" data-i18n="upgradeBtn">
+                        YAXSHILASH
+                    </button>
+
+                    <div class="fair-badge" onclick="toggleEdgeMode()" id="edge-badge-btn" title="Toggle House Edge">
+                        <span>🛡️</span> <span id="edge-label" data-i18n="fairMode">100% Adolatli (0% Edge)</span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Target Skin -->
+                <div class="item-slot-panel" id="panel-target-item">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>🎯</span> <span data-i18n="targetItem">Maqsadli Skin</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; flex:1;">
+                        <div class="selected-skin-card" id="selected-target-card">
+                            <div class="skin-glow-bg" id="target-skin-glow"></div>
+                            <img src="" alt="Skin" class="selected-skin-img" id="target-skin-img">
+                            <div class="selected-skin-name" id="target-skin-name">Skin Name</div>
+                            <div class="selected-skin-rarity" id="target-skin-rarity">Covert</div>
+                            <div class="selected-skin-price">$<span id="target-skin-price">0.00</span></div>
+                        </div>
+
+                        <div class="quick-mults-wrap">
+                            <button class="btn-mult" onclick="pickTargetByMultiplier(1.5)">1.5x</button>
+                            <button class="btn-mult active" onclick="pickTargetByMultiplier(2.0)">2x</button>
+                            <button class="btn-mult" onclick="pickTargetByMultiplier(5.0)">5x</button>
+                            <button class="btn-mult" onclick="pickTargetByMultiplier(10.0)">10x</button>
+                            <button class="btn-mult" onclick="pickTargetByMultiplier(50.0)">50x</button>
+                        </div>
+
+                        <button class="panel-action-btn" style="margin-top:14px;" onclick="openItemPickerModal('target')">
+                            <span>🔍</span> <span data-i18n="selectTargetBtn">Maqsadli Skinni Tanlash</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= CASES VIEW ================= -->
+        <section class="view-section" id="view-cases">
+            <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:12px;" data-i18n="casesTitle">CS2 Keys Ochish Simulyatori</h2>
+            <p style="color:var(--text-secondary); margin-bottom:24px;">Starter skinlar to'plash uchun keys oching va o'z omadingizni sinab ko'ring!</p>
+
+            <div class="cases-grid" id="cases-grid-list">
+                <!-- Injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- ================= MARKET VIEW ================= -->
+        <section class="view-section" id="view-market">
+            <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:12px;" data-i18n="marketTitle">Virtual Skinlar Do'koni</h2>
+            
+            <div class="modal-filter-bar" style="border-radius: var(--radius-md); margin-bottom:20px;">
+                <input type="text" class="modal-search" id="market-search" placeholder="Qidirish..." oninput="renderMarketSkins()">
+                <div class="filter-tags" id="market-filter-tags">
+                    <button class="filter-tag active" data-rarity="all" onclick="setMarketFilter('all', this)" data-i18n="filterAll">Barchasi</button>
+                    <button class="filter-tag" data-rarity="Extraordinary" onclick="setMarketFilter('Extraordinary', this)" data-i18n="filterKnives">Pichoqlar</button>
+                    <button class="filter-tag" data-rarity="Covert" onclick="setMarketFilter('Covert', this)" data-i18n="filterCovert">Covert</button>
+                    <button class="filter-tag" data-rarity="Classified" onclick="setMarketFilter('Classified', this)" data-i18n="filterClassified">Classified</button>
+                    <button class="filter-tag" data-rarity="Restricted" onclick="setMarketFilter('Restricted', this)" data-i18n="filterRestricted">Restricted</button>
+                    <button class="filter-tag" data-rarity="Mil-Spec" onclick="setMarketFilter('Mil-Spec', this)" data-i18n="filterMilSpec">Mil-Spec</button>
+                </div>
+            </div>
+
+            <div class="skins-grid" id="market-skins-grid">
+                <!-- Injected dynamically -->
+            </div>
+        </section>
+
+        <!-- ================= INVENTORY VIEW ================= -->
+        <section class="view-section" id="view-inventory">
+            <div class="inventory-header-bar">
+                <div class="inv-stat-group">
+                    <div class="inv-stat-item">
+                        <span class="inv-stat-label" data-i18n="inventoryTitle">Inventar</span>
+                        <span class="inv-stat-val"><span id="inv-count-val">0</span> ta skin</span>
+                    </div>
+                    <div class="inv-stat-item">
+                        <span class="inv-stat-label" data-i18n="totalValue">Umumiy Qiymat</span>
+                        <span class="inv-stat-val gold">$<span id="inv-total-value">0.00</span></span>
+                    </div>
+                </div>
+
+                <div class="inv-actions">
+                    <button class="btn-add-balance" onclick="sellAllInventory()" id="btn-sell-all">
+                        Barchasini Sotish
+                    </button>
+                </div>
+            </div>
+
+            <div class="skins-grid" id="inventory-grid">
+                <!-- Injected via JavaScript -->
+            </div>
+            <div id="inventory-empty-msg" style="text-align:center; padding:60px 20px; color:var(--text-muted); display:none;">
+                <div style="font-size:3rem; margin-bottom:12px;">🎒</div>
+                <div style="font-size:1.2rem; font-weight:700;" data-i18n="emptyInventory">Inventaringiz bo'sh. Demo balansdan foydalaning yoki Keys oching!</div>
+            </div>
+        </section>
+
+        <!-- ================= HISTORY VIEW ================= -->
+        <section class="view-section" id="view-history">
+            <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:20px;" data-i18n="historyTitle">So'nggi O'yinlar Tarixi</h2>
+            <div class="history-table-card">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="colTime">Vaqt</th>
+                            <th data-i18n="colBet">Tikilgan Skin / Summa</th>
+                            <th data-i18n="colTarget">Maqsadli Skin</th>
+                            <th data-i18n="colChance">Ehtimol</th>
+                            <th data-i18n="colRoll">Tushgan Son</th>
+                            <th data-i18n="colResult">Natija</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= SKIN SELECTOR MODAL ================= -->
+    <div class="modal-overlay" id="skin-picker-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title" id="picker-modal-title">Skin Tanlash</div>
+                <button class="modal-close" onclick="closeModal('skin-picker-modal')">&times;</button>
+            </div>
+            <div class="modal-filter-bar">
+                <input type="text" class="modal-search" id="picker-search" placeholder="Skin nomi bo'yicha qidirish..." oninput="renderPickerItems()">
+                <div class="filter-tags" id="picker-filter-tags">
+                    <button class="filter-tag active" data-rarity="all" onclick="setPickerFilter('all', this)" data-i18n="filterAll">Barchasi</button>
+                    <button class="filter-tag" data-rarity="Extraordinary" onclick="setPickerFilter('Extraordinary', this)" data-i18n="filterKnives">Pichoqlar</button>
+                    <button class="filter-tag" data-rarity="Covert" onclick="setPickerFilter('Covert', this)" data-i18n="filterCovert">Covert</button>
+                    <button class="filter-tag" data-rarity="Classified" onclick="setPickerFilter('Classified', this)" data-i18n="filterClassified">Classified</button>
+                    <button class="filter-tag" data-rarity="Restricted" onclick="setPickerFilter('Restricted', this)" data-i18n="filterRestricted">Restricted</button>
+                    <button class="filter-tag" data-rarity="Mil-Spec" onclick="setPickerFilter('Mil-Spec', this)" data-i18n="filterMilSpec">Mil-Spec</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="skins-grid" id="picker-skins-grid">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOP UP BALANCE MODAL ================= -->
+    <div class="modal-overlay" id="balance-modal">
+        <div class="modal-card" style="max-width:500px;">
+            <div class="modal-header">
+                <div class="modal-title" data-i18n="freeBalanceTitle">Demo Balansni To'ldirish</div>
+                <button class="modal-close" onclick="closeModal('balance-modal')">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <p style="color:var(--text-secondary); margin-bottom:24px;" data-i18n="freeBalanceDesc">
+                    Bu virtual o'quv va ko'ngilochar simulator. Xohlagan summani bepul qo'shing!
+                </p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
+                    <button class="panel-action-btn" onclick="addDemoBalance(100)">+$100.00</button>
+                    <button class="panel-action-btn" onclick="addDemoBalance(500)">+$500.00</button>
+                    <button class="panel-action-btn" onclick="addDemoBalance(1000)">+$1,000.00</button>
+                    <button class="panel-action-btn" onclick="addDemoBalance(5000)">+$5,000.00</button>
+                </div>
+                <button class="panel-action-btn" style="color:var(--color-gold); border-color:rgba(255, 215, 0, 0.4);" onclick="resetDemoBalance()">
+                    🔄 Balansni $1,000 ga Qaytarish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RESULT MODAL (WIN / LOSS) ================= -->
+    <div class="modal-overlay" id="result-modal">
+        <div class="result-popup" id="result-popup-card">
+            <div class="result-title" id="result-title-text">TABRIKLAYMIZ!</div>
+            <img src="" alt="Won Skin" class="result-skin-img" id="result-skin-img">
+            <div class="result-skin-name" id="result-skin-name">Skin Name</div>
+            <div class="result-skin-price">$<span id="result-skin-price">0.00</span></div>
+            <div class="result-roll-info" id="result-roll-info">
+                Tushgan son: 24.15 | Yutuq oralig'i: 0.00 - 35.00
+            </div>
+            <div class="result-actions">
+                <button class="result-btn result-btn-primary" onclick="closeModal('result-modal')" id="result-btn-claim" data-i18n="claimBtn">
+                    Inventarga Olish
+                </button>
+                <button class="result-btn result-btn-secondary" onclick="closeModal('result-modal')" id="result-btn-again" data-i18n="tryAgainBtn">
+                    Yana O'ynash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CASE OPENING MODAL ================= -->
+    <div class="modal-overlay" id="case-open-modal">
+        <div class="modal-card" style="max-width:760px;">
+            <div class="modal-header">
+                <div class="modal-title" id="case-modal-title">Keys Ochilmoqda...</div>
+                <button class="modal-close" id="btn-close-case-modal" onclick="closeModal('case-open-modal')">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <div class="case-spinner-box">
+                    <div class="case-pointer-line"></div>
+                    <div class="case-reel" id="case-reel-strip">
+                        <!-- 60 randomized items for the horizontal spinning slot -->
+                    </div>
+                </div>
+                <div id="case-won-reveal" style="display:none; margin-top:20px;">
+                    <div style="font-size:1.3rem; font-weight:800; color:var(--color-success);" id="case-won-name">AK-47 | Slate</div>
+                    <div style="font-size:1.4rem; font-weight:900; color:var(--color-gold); margin-top:6px;" id="case-won-price">$6.80</div>
+                    <button class="panel-action-btn" style="max-width:240px; margin:16px auto 0;" onclick="closeModal('case-open-modal')">
+                        Inventarga Saqlash
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="skins_data.js"></script>
+    <script src="audio.js"></script>
+    <script src="translations.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
